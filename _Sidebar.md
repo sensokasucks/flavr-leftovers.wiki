@@ -1,6 +1,7 @@
 **FlaVR Leftovers**
 
 - [[Home|Home]]
+- [[Stream Core Manual|Stream-Core-Manual]]
 - [[Release Notes|Release-Notes]]
 - [[Git Helpers|Git-Helpers]]
 - [[Stream Core|Stream-Core]]
