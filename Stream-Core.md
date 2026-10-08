@@ -71,7 +71,7 @@ python main.py
 | **Minecraft stats** | `http://127.0.0.1:3850/overlay/overlay.html` | HP, CPM, power, inventory |
 | **Stream alerts** | `http://127.0.0.1:3850/overlay/alerts.html` | Follow / sub / raid / Super Chat — Streamlabs/SE CSS compatible; pictures and sounds per kind uploaded in Admin → Alerts |
 | **Chat credits** | `http://127.0.0.1:3850/overlay/credits.html` | Unique-chatter end credits (enable in Admin → Credits). Style editor + keys: [overlay/CREDITS.md](https://github.com/sensokasucks/flavr-leftovers/blob/HEAD/fridge-stream-core/overlay/CREDITS.md), motions: [overlay/MOTIONS.md](https://github.com/sensokasucks/flavr-leftovers/blob/HEAD/fridge-stream-core/overlay/MOTIONS.md) |
-| **OpenTTD companies** | `http://127.0.0.1:3850/overlay/openttd.html` | Companies + Chat Fund (`openttd.enabled`) |
+| **OpenTTD companies** | `http://127.0.0.1:3850/overlay/openttd.html` | Companies + Chat Fund (OpenTTD plugin, `openttd.enabled`) |
 | **OpenTTD ticker** | `http://127.0.0.1:3850/overlay/openttd-ticker.html` | Thin company tape |
 | **Market ticker** | `http://127.0.0.1:3850/overlay/market.html` | Scrolling Fridge Market tape |
 | **Market board** | `http://127.0.0.1:3850/overlay/market-board.html` | Quote cards + sparklines |
@@ -80,7 +80,7 @@ python main.py
 | **Chat reactions** | `http://127.0.0.1:3850/overlay/reactions.html` | Fallback for 🍅 / !tomato reactions when Stream Rooms isn't connected. Full canvas, transparent. Setup: Admin → Config → Reactions, spec [docs/REACTIONS.md](Stream-Core-Reactions) |
 | Root | `http://127.0.0.1:3850/` | Same as Minecraft stats |
 
-Use a **transparent** Webpage source. Chat is a separate source so you can place and size it on its own. Add `?badges=0` to hide platform letters on combined chat. Alerts are a third source — test them from the admin **Alerts** tab. Both chat and alerts take the CSS you already have from Streamlabs / StreamElements / OBS Custom CSS (their ids and classes are the same), plus uploaded pictures and sounds: see [overlay/CHAT.md](https://github.com/sensokasucks/flavr-leftovers/blob/HEAD/fridge-stream-core/overlay/CHAT.md) and [overlay/ALERTS.md](https://github.com/sensokasucks/flavr-leftovers/blob/HEAD/fridge-stream-core/overlay/ALERTS.md).
+Use a **transparent** Webpage source. Chat is a separate source so you can place and size it on its own. Every switch an overlay takes on its address (platform filter, `?badges=0`, skin, hide-after, chart ticker, …) is in the dashboard's **Sources & overlays → Customise** panel, which writes the address for you; the list behind it is `core/overlay_catalog.py`. Alerts are a third source — test them from the admin **Alerts** tab. Both chat and alerts take the CSS you already have from Streamlabs / StreamElements / OBS Custom CSS (their ids and classes are the same), plus uploaded pictures and sounds: see [overlay/CHAT.md](https://github.com/sensokasucks/flavr-leftovers/blob/HEAD/fridge-stream-core/overlay/CHAT.md) and [overlay/ALERTS.md](https://github.com/sensokasucks/flavr-leftovers/blob/HEAD/fridge-stream-core/overlay/ALERTS.md).
 
 ### Admin dashboard (chat log + points + config editor)
 
@@ -158,11 +158,11 @@ fridge-stream-core/
 │   ├── kick.py             # Kick Pusher listener
 │   ├── twitch.py           # Twitch anonymous IRC
 │   └── youtube.py          # YouTube official API + InnerTube
-├── games/
-│   ├── base.py             # abstract game integration
-│   ├── minecraft.py        # talks to existing Fabric mods
-│   ├── factorio.py         # Fridge Factorio Stats :3847
-│   └── granvir.py          # Fridge Granvir Stats :3855
+├── plugins/                # game plugins, one folder each (Core runs with none)
+│   ├── minecraft/          # talks to the Fridge Minecraft mods :3852 / :3853
+│   ├── factorio/           # Fridge Factorio Stats :3847
+│   ├── granvir/            # Fridge Granvir Stats :3855 (plugin.json only)
+│   └── openttd/            # Admin Port + Chat Fund + FridgeChatFund game script
 ├── api/
 │   ├── server.py           # FastAPI + WebSocket
 │   └── admin_routes.py     # points, chat export, config/commands, alert + integrations test
@@ -170,14 +170,16 @@ fridge-stream-core/
 └── overlay/                # HTML/CSS/JS Webpage sources (XSplit / OBS)
 ```
 
-## Adding a new game later
+## Game plugins
 
-1. Create `games/yourgame.py` that subclasses `BaseGameIntegration`
-2. Implement `execute(self, req: ExecuteRequest) -> dict`
-3. Optionally implement `on_metrics`
-4. Register it in `main.py` the same way Minecraft is registered
+Minecraft, Factorio, Granvir and OpenTTD are plugins: folders in `plugins/`. Each one adds a
+card under **Settings → Game plugins** (switch it on there, then restart Core), its command
+group, its overlays and its Market listings. Core runs fine with the folder empty; the games
+are also released on their own as the **games pack** zip (`python tools/pack_games.py`).
 
-Core will automatically route approved chat commands to every registered game.
+Adding a game: a new `plugins/<id>/` folder. If the game already has a bridge program that
+speaks HTTP, a `plugin.json` is all it takes; otherwise a small Python class. See
+[docs/PLUGINS.md](Stream-Core-Plugins).
 
 ## Chat platforms
 
@@ -189,6 +191,7 @@ Core will automatically route approved chat commands to every registered game.
 | **Twitch** | `twitch.enabled`, `channel`, `third_party_emotes` | Chat over anonymous IRC (no login to listen). Emotes (native + BetterTTV / FrankerFaceZ / 7TV) ride along in the chat payload |
 | **Twitch sign-in** | `twitch.avatars`, `twitch.client_id`, `twitch.client_secret` | **Connect Twitch** in the dashboard (Settings → Core + chat platforms → Twitch): Core shows a code, you enter it at twitch.tv/activate, done. Uses Stream Core's built-in public Twitch app (device code flow; the exchange is between your PC and Twitch, nothing passes through a third party). The token lives in `data/twitch_token.json`, is refreshed by Core and sent nowhere but Twitch; **Disconnect** revokes it. With it, chatter profile pictures come from the Twitch API (`data/twitch_avatars.json`, up to 100 chatters per request). Advanced: your own app's Client ID (and, for a confidential app, Client Secret) instead of the built-in one; a secret alone is enough for pictures without a sign-in |
 | **YouTube** | `youtube.enabled`, `mode`, `video_id`, `api_key` | `innertube` (no quota) or `official` (Data API) |
+| **Saved pictures** | `avatars.save_local`, `avatars.hide` | Core downloads each chatter's picture once (any platform), turns it into a 128 px PNG (with Pillow) and serves it at `/avatars/<platform>/<file>`; the chat payload and `user_update` carry it as `user.avatar_local` next to the platform link. `GET /api/chatters/avatar?name=…[&platform=…][&redirect=1]` finds a picture by chatter name for other overlays. **Never show a picture for** (Settings → Core + chat platforms → Chatter profile pictures) hides names everywhere; Stream Rooms adds its own list there when it connects |
 
 YouTube `video_id` changes every live session. Prefer `mode: innertube` unless you need official Super Chat metadata via the Data API.
 

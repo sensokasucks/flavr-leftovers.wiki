@@ -31,7 +31,7 @@ Claude Code: open this folder and it will load **[CLAUDE.md](https://github.com/
 
 | Folder | What it is | Default port |
 |--------|------------|--------------|
-| [fridge-stream-core](https://github.com/sensokasucks/flavr-leftovers/blob/HEAD/fridge-stream-core) | Chat backbone (Kick / Twitch / YouTube opt-in adapters) → event bus → commands / points / admin → games | 3850 |
+| [fridge-stream-core](https://github.com/sensokasucks/flavr-leftovers/blob/HEAD/fridge-stream-core) | Chat backbone (Kick / Twitch / YouTube opt-in adapters) → event bus → commands / points / admin → game plugins (`plugins/`) | 3850 |
 | [fridge-minecraft](https://github.com/sensokasucks/flavr-leftovers/blob/HEAD/fridge-minecraft) | Fabric client + server mods that Stream Core talks to | 3852 / 3853 |
 | [fridge-chat-credits](https://github.com/sensokasucks/flavr-leftovers/blob/HEAD/fridge-chat-credits) | Unique-chatter credits roll + control desk | 3854 |
 | [fridge-factorio-stats](https://github.com/sensokasucks/flavr-leftovers/blob/HEAD/fridge-factorio-stats) | Factorio overlays + Chat Dynamo (stream power) | 3847 |
