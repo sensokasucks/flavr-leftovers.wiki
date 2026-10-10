@@ -93,6 +93,7 @@ http://127.0.0.1:3850/admin/
 - Link Kick / YouTube (etc.) identities so one person keeps one balance
 - Give / take points, notes, merge accounts
 - Download full chat history as CSV (all or per user) when logging is on
+- **🚩 Red flags** (Chat history page): phrases that red-flag whoever says them; flagged chatters are kept off every overlay and out of Stream Rooms but their lines are still logged and marked. List with **Unflag**, flag a name by hand (`red_flags` in config, `core/red_flags.py`)
 - **Live controls** is the landing page: what's running, credits roll buttons, one-click test alerts and a dry-run command box — everything you need mid-stream on one screen.
 - Flat left menu (On stream / Overlays / Games / People / Settings), every page one click away. **Settings** lists each config section as its own page. Busy pages show one section at a time via tabs along the top; Credits and Alerts keep their preview on the right. Pages have addresses (`/admin/#credits/style`), so Back works and you can bookmark a section.
 - **Search** (press `/`) finds pages and individual settings and jumps to the field.
@@ -108,7 +109,7 @@ http://127.0.0.1:3850/admin/
   - After save: chat platforms reconnect live (only the ones that changed); groups + commands hot-reload; **restart Stream Core** for game toggles
 
 Set `points.admin_token` in `config.yaml` (or via the Config tab), paste it into the dashboard header, click **Save**.
-If you leave it as `change-me`, Core refuses that value and generates a random token in `data/admin_token.txt` (also printed in the console at startup).
+If you leave it as `change-me`, Core refuses that value and generates a random token in `data/admin_token.txt`. The console shows only its first characters; double-click `data/Open dashboard.url` to open the dashboard signed in (`core.open_dashboard: true` opens it at every start). Saving the Config form with an empty token keeps the current one.
 
 ### Security
 
@@ -172,10 +173,11 @@ fridge-stream-core/
 
 ## Game plugins
 
-Minecraft, Factorio, Granvir and OpenTTD are plugins: folders in `plugins/`. Each one adds a
-card under **Settings → Game plugins** (switch it on there, then restart Core), its command
-group, its overlays and its Market listings. Core runs fine with the folder empty; the games
-are also released on their own as the **games pack** zip (`python tools/pack_games.py`).
+Minecraft, Factorio, Granvir and OpenTTD are plugins: folders in `plugins/`. They live in their
+own repository, **[flavr-game-plugins](https://github.com/sensokasucks/flavr-game-plugins)**, and don't ship with Core. Copy the folder
+of each game you want into `plugins/` (for example `plugins/minecraft/plugin.json`) and restart
+Core. Each one adds a card under **Settings → Game plugins** (switch it on there, then restart
+Core), its command group, its overlays and its Market listings. Core runs fine with the folder empty.
 
 Adding a game: a new `plugins/<id>/` folder. If the game already has a bridge program that
 speaks HTTP, a `plugin.json` is all it takes; otherwise a small Python class. See

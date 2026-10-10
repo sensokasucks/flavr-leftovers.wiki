@@ -2,11 +2,12 @@
 
 Home: `core/credits.py`, `core/cast.py`, `core/credits_theme.py`, `overlay/credits.*`, Admin Credits tab. Spec: `overlay/CREDITS.md`, motions: `overlay/MOTIONS.md`.
 
-Standalone twin: [chat-credits-standalone.md](Checklist-Chat-Credits-Standalone) — same cast module idea, different process. Core's overlay engine is the merged superset (it also runs under the standalone: `/api/credits/*` first, then `/api/*`). The standalone `cast.py` does not send the movie extras below.
+Standalone twin: the [fridge-chat-credits](https://github.com/sensokasucks/fridge-chat-credits) repo (its own checklist is there) — same cast module idea, different process. Core's overlay engine is the merged superset (it also runs under the standalone: `/api/credits/*` first, then `/api/*`). The standalone `cast.py` does not send the movie extras below.
 
 ## Must keep
 
 - [ ] Opt-in: `credits.enabled` default **false**. Enable from Admin → Credits (hot-applied) or Config checkbox.
+- [ ] The on/off switch is only on the Credits page; Settings → Points, permissions + chat → Chat credits just says on/off with a link. `PUT /api/admin/config` keeps the live `credits.enabled` (a stale form copy can't switch credits off). `POST /credits/play` returns `credits_enabled` and a `warning` while off. Tests: `tests/test_dashboard_tidy.py`.
 - [ ] Unique chatters come from the **same** Kick / Twitch / YouTube adapters as live chat. No second listener.
 - [ ] Overlay URL: `http://127.0.0.1:3850/overlay/credits.html` (transparent Webpage source).
 - [ ] Every motion runs on one pixel `requestAnimationFrame` loop (`credits.speed_px_per_sec` / `duration_sec` for crawls). Do **not** go back to CSS `@keyframes` + `translateY(%)` (CEF dropped that animation).
@@ -25,6 +26,7 @@ Standalone twin: [chat-credits-standalone.md](Checklist-Chat-Credits-Standalone)
 - [ ] `credits.command_permission`: `mod` (default) / `admin` / `public`.
 - [ ] Job titles capped at **50** characters.
 - [ ] Session list saved to `data/credits_session.json`.
+- [ ] The session file is written compactly (no indent) from a worker thread (`CreditsEngine.save_if_dirty_async`), never on the event loop during a stream.
 - [ ] Admin → Credits API must include `cast` (styles, current style, pins, `command_permission`, job cap) **and** write routes:
   - `PUT /credits/cast/style`
   - `PUT /credits/cast/file`

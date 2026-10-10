@@ -1,6 +1,6 @@
 # Fridge Stream Core: user manual
 
-*October 2026.*
+*October 2026 (updated 10 October).*
 
 Stream Core is the program that reads your Kick, Twitch and YouTube chat and decides what chat is allowed to do: chat commands, points, chat games, reactions, alerts and end credits. It runs in a window on your PC, you set it up in a web page (the admin dashboard), and it feeds overlays for OBS or XSplit and the 3D audience in [Stream Rooms](https://github.com/sensokasucks/stream-rooms).
 
@@ -8,7 +8,27 @@ All the pictures in this manual come from the real dashboard. Chatters in them a
 
 ![Live controls, the page to keep open while you stream](images/sc-live.png)
 
+<!-- picture outdated: taken before the YouTube live video box at the top of Live controls and the new menu (Sources & overlays under Overlays, Chat overlay, Red flags, Game plugins) -->
+
+## What's new (October 2026)
+
+Since the 7 October manual. A few pictures were taken before these changes, so some pages look a little different in the dashboard.
+
+- **Chatter profile pictures** for Kick, Twitch and YouTube are saved by Core and served to the chat overlay and Stream Rooms. Press **Connect Twitch** for Twitch pictures. **Never show a picture for** is one hide list shared with Stream Rooms (section 5).
+- **Red flags** have their own page (**People → Red flags**), with **Check past chat** to find people who said a phrase before you added it, and **Undo** after **Unflag** (section 8).
+- **Status says why** a platform isn't connected, and Core keeps retrying by itself when you start it before you're live (section 4).
+- **YouTube live video** box on **Live controls**: paste the stream's link, press **Connect** (section 5).
+- **Restart Core now** bar when a setting needs a restart (section 3). Buttons say what they did, or why they failed.
+- **Open dashboard.url** opens the dashboard signed in; the console no longer prints the whole admin token (section 3).
+- **Customise** on **Sources & overlays** builds an overlay address with the switches you pick (section 16).
+- **Highlighted messages:** Twitch "Highlight My Message" shows in a purple box on the chat overlay, gigantified emotes are drawn big, and Super Chats, Kicks and Bits are marked as paid (section 9).
+- **YouTube replies to Super Chats** show "↩ Replying to", and Twitch emotes in replies land in the right place (section 9).
+- **Games are plugins** you add yourself from a separate download (**Settings → Game plugins**, Part 5). Core runs fine without any.
+- **Safer:** admin and mod names are tied to a platform when Kick and Twitch are both on (section 6), CSV exports can't run as spreadsheet formulas, and Core keeps up with a busy chat.
+
 ## Contents
+
+- [What's new (October 2026)](#whats-new-october-2026)
 
 **Part 1: Getting started**
 
@@ -81,7 +101,7 @@ Stream Core only talks to your own PC: everything it serves is on `127.0.0.1` (p
 
 1. Install Python (above).
 2. Open the `fridge-stream-core` folder and double-click **install.bat**. It creates a private Python environment in `.venv`, installs the packages, and copies the example settings to `config\config.yaml` if you don't have one yet. Running it again later never wipes your settings.
-3. When it asks, answer **Y** to run the setup wizard. The wizard asks for your Kick channel, your admin and mod names, an admin token for the dashboard (it makes one up if you leave it), and whether Minecraft should be on. Enter keeps the value shown in brackets. You can run it again any time with `.venv\Scripts\python.exe wizard.py`.
+3. When it asks, answer **Y** to run the setup wizard. The wizard asks for your Kick channel, your admin and mod names, an admin token for the dashboard (it makes one up if you leave it), and, if you installed the Minecraft plugin, whether Minecraft should be on. Enter keeps the value shown in brackets. You can run it again any time with `.venv\Scripts\python.exe wizard.py`.
 
 The monorepo also has **INSTALL Stream Core.bat** at its root, which does the same from one folder up.
 
@@ -89,13 +109,15 @@ Everything the wizard sets is also on the dashboard, so skipping it is fine.
 
 ## 3. Starting and stopping
 
-Double-click **start.bat** (or **run.bat**, the same thing) whenever you stream. A black window opens and stays open; that window *is* Stream Core, so leave it alone while you stream. Closing it, or pressing **Ctrl+C** in it, stops Core.
+Double-click **START Stream Core.bat** in the main workshop folder (or **start.bat** inside `fridge-stream-core`, the same thing) whenever you stream. A black window opens and stays open; that window *is* Stream Core, so leave it alone while you stream. Closing it, or pressing **Ctrl+C** in it, stops Core.
 
-The first lines it prints tell you what it connected to and, if you never set a token, the **admin token** it generated (also saved in `data\admin_token.txt`).
+The first lines it prints tell you what it connected to and the address of the admin dashboard. The **admin token** (the dashboard's password) is not printed in full, so it can't leak when you share your screen: double-click **`data\Open dashboard.url`** to open the dashboard already signed in. The token itself is `points.admin_token` in `config.yaml`, or, if you never set one, the one Core made for you in `data\admin_token.txt`. To have the dashboard open by itself every time Core starts, set `core.open_dashboard: true` in `config.yaml`.
+
+If a chat platform can't connect when Core starts (you're not live on YouTube yet, the network is down, Kick blocks the lookup), Core keeps trying by itself; the **Status** page shows **retrying** and why.
 
 Start Core **before** Stream Rooms and before you open the overlays in OBS; they all connect to it and reconnect by themselves if it restarts.
 
-Settings changes from the dashboard apply at once; only turning a game integration on or off needs a restart.
+Settings changes from the dashboard apply at once. The few that need a restart (turning a game integration on or off, Core's port or log level) make a **Restart Core now** bar appear at the top of the dashboard; press it and Core stops and starts again by itself in a few seconds (overlays and Stream Rooms reconnect on their own). If you started Core some other way than the START file, the bar tells you to close the window and start it again instead.
 
 ## 4. The admin dashboard
 
@@ -106,25 +128,33 @@ The menu on the left is in five groups:
 | Group | Pages |
 |---|---|
 | **On stream** | **Live controls** (everything for mid-stream), **Chat games**, **Status** |
-| **Overlays** | **Sources & overlays** (the addresses for OBS), **Credits**, **Alerts** |
+| **Overlays** | **Sources & overlays** (the addresses for OBS), **Credits**, **Alerts**, **Chat overlay** |
 | **Games** | **Integrations** (command tester, Minecraft panel), **Market** |
-| **People** | **Users & points**, **Chat history** |
-| **Settings** | **Core + chat platforms**, **Games**, **Points, permissions + chat**, **Reactions**, **Command groups**, **Chat commands**, **Advanced** |
+| **People** | **Users & points**, **Chat history**, **Red flags** |
+| **Settings** | **Core + chat platforms**, **Game plugins**, **Points, permissions + chat**, **Reactions**, **Command groups**, **Chat commands**, **Advanced** |
+
+<!-- picture outdated: every dashboard screenshot in this manual that shows the menu was taken before this menu (it shows "Games" instead of "Game plugins", Sources & overlays under On stream, and no Chat overlay or Red flags entries) -->
 
 Things that help everywhere:
 
 - **Search** (press `/`) finds pages and single settings and jumps to them.
 - Every page has its own address (for example `/admin/#credits/style`), so the browser's Back button works and you can bookmark a page.
 - A **Save changes** bar sits at the bottom of every settings page. It names what you changed and haven't saved, saves it all in one go, and answers **Ctrl+S**. Pages with unsaved edits get an orange dot in the menu. Leaving a page with unsaved edits asks first.
-- Deleting a reaction, a command or a group, and **Reset form to defaults**, don't ask "are you sure": a message at the bottom offers **Undo** (or Ctrl+Z) for ten seconds instead. Things that act at once (live command test, merging users, clearing credits) still ask.
+- Deleting a reaction, a command or a group, and **Reset form to defaults**, don't ask "are you sure": a message at the bottom offers **Undo** (or Ctrl+Z) for ten seconds instead. Things that act at once (live command test, merging people, clearing credits, **Start a new stream now**) still ask. **Unflag** on the Red flags page offers **Undo** too.
 - **High contrast** (top right) switches to black and white with bigger outlines; it follows your system's "more contrast" setting until you pick.
 - On a phone or tablet the menu becomes a drawer behind **☰**, so you can run the dashboard from beside the stream PC.
 
 ![Searching settings](images/sc-search.png)
 
-**Status** shows what's running: which chat platforms are connected, the command groups that are on, whether points and the chat log are on, and the game integrations. It refreshes itself every ten seconds.
+**Status** shows what's running: each chat platform with "Connected · last message 14 s ago", or, when it isn't connected, the reason in plain words (no YouTube video set, the stream isn't live yet, Kick blocked the lookup…) with a link to the setting to fix; the command groups that are on; whether points and the chat log are on; and the game integrations. It refreshes itself every ten seconds. **Live controls** shows the same line for any platform that needs a look.
+
+When nothing is switched on yet (first run), Live controls says so and links straight to **Connect Kick, Twitch or YouTube**.
+
+Buttons answer next to themselves: giving points says "Gave 50 points to Bob (now 1,250)", and if something fails (Core not running, wrong token) you get the reason in plain words instead of nothing. **Reload from disk** buttons ask first when you have unsaved edits, because they throw them away.
 
 ![Status](images/sc-status.png)
+
+<!-- picture outdated: Status now gives each platform's reason in plain words ("Connected · last message 14 s ago", "retrying" ...) -->
 
 ---
 
@@ -136,7 +166,9 @@ All three are off until you turn them on. Go to **Settings → Core + chat platf
 
 ![Core + chat platforms](images/sc-cfg-platforms.png)
 
-- **Kick**: your channel slug, the part after `kick.com/`. Core finds the chat room id by itself and remembers it. **Chatter profile pictures** looks each new chatter's picture up once (so their picture appears a moment after their first message) and keeps it. Kick also sends hosts, Kicks gifts and subs, which become alerts.
+<!-- picture outdated: taken before Connect Twitch, the Twitch "Chatter profile pictures" tick and the "Chatter profile pictures" card -->
+
+- **Kick**: your channel slug, the part after `kick.com/` (pasting the whole link works too). Core finds the chat room id by itself and remembers it. **Chatter profile pictures** looks each new chatter's picture up once (so their picture appears a moment after their first message) and keeps it. Kick also sends hosts, Kicks gifts and subs, which become alerts.
 - **Twitch**: your channel name. Core listens to chat anonymously, so reading needs no login. **BetterTTV / FrankerFaceZ / 7TV emotes** ride along with every message, so overlays and Stream Rooms show them. Cheers, raids and subs become alerts. For **Chatter profile pictures** Twitch wants to know who is asking, so connect your account (next heading).
 
 ### Connecting your Twitch account
@@ -150,7 +182,13 @@ A few things worth knowing:
 - The sign-in is kept in `data\twitch_token.json` on your PC and is sent to Twitch only. **Disconnect** tells Twitch to cancel it and deletes the file. You can also revoke it any time on Twitch under Settings → Connections (look for Stream Core).
 - Twitch cancels a sign-in itself after a long stretch without use or when you change your password; the dashboard then says so, and one more **Connect Twitch** fixes it.
 - **Advanced: use your own Twitch app** is for people who registered their own app at dev.twitch.tv. Paste its Client ID (and, for a "Confidential" app, the Client Secret). With a secret Core can fetch pictures even without the sign-in. Leave both empty to use Stream Core's built-in app, which is the normal case.
-- **YouTube**: the live video's id (the `v=` part of its address), which changes every stream. Mode **innertube** needs no API key and has no quota, so leave it on that unless you need the official API's Super Chat details. Members and Super Chats become alerts.
+- **YouTube**: the live video, which changes every stream. Paste its whole link (from the address bar, Share, or YouTube Studio; `watch?v=`, `youtu.be/…` and `/live/…` all work) or just the id. The quickest place is the **YouTube live video** box on **Live controls**: paste, press **Connect**. If you start Core before you go live, YouTube shows **retrying** and connects by itself once the stream is live. Mode **innertube** needs no API key and has no quota, so leave it on that unless you need the official API's Super Chat details. Members and Super Chats become alerts.
+
+### Chatter profile pictures
+
+A card at the bottom of **Settings → Core + chat platforms**. Core saves each chatter's picture once (in `data\avatars`) and serves it to the chat overlay, other overlays and Stream Rooms. The **Chatter profile pictures** tick on each platform decides whether Core looks pictures up at all (Twitch also needs **Connect Twitch**). **Save pictures in Core** off makes the overlays load pictures straight from Kick, Twitch and YouTube instead.
+
+**Never show a picture for** is the hide list: one name per line, `kick:name` for one platform only. Stream Rooms has the same list (**Hide pictures of**, Audience tab) and adds its names here each time it connects, so to show someone again take the name off in both places, or it comes back.
 
 Core can *read* all three, but it can't *post* into Kick or YouTube chat without a login. Its answers to commands ("you have 5 points") therefore show on the **replies overlay** and on Stream Rooms' reply screen, not in the platform's chat.
 
@@ -158,7 +196,7 @@ If you edit `config\config.yaml` by hand while Core runs, it notices and reconne
 
 ## 6. Admins, mods and permissions
 
-**Settings → Points, permissions + chat → Permissions** lists your **admins** and **mods**. Plain names match Kick and Twitch logins (case doesn't matter). YouTube names are display names anyone can copy, so a YouTube admin or mod needs the channel id, written as `youtube:UC…`; Core prints the id in its window the first time a YouTube chatter with that name talks.
+**Settings → Points, permissions + chat → Permissions** lists your **admins** and **mods**. Plain names match Kick and Twitch logins (case doesn't matter). If you have **both** Kick and Twitch on, a plain name only counts on the platform where it is your own channel name, because anyone could register that name on the other platform; write everyone else as `kick:name` or `twitch:name` (the console lists the names that need it when Core starts). YouTube names are display names anyone can copy, so a YouTube admin or mod needs the channel id, written as `youtube:UC…`; Core prints the id in its window the first time a YouTube chatter with that name talks.
 
 What the roles mean: every command, reaction and game has a permission (**public**, **mod** or **admin**), and some can also ask for **sub** or **VIP**. Mods and admins pass every check. Admins also pay nothing for reactions unless you turn that off.
 
@@ -175,13 +213,25 @@ Points are Core's own currency, kept in its database. Turn them on under **Setti
 
 Chatters check theirs with `!points` (or `!balance`). Points pay for reactions that have a cost, for predictions, duels, slots and heists, for bumping a request and for a front-row seat.
 
-**People → Users & points** lists everyone with their points and linked accounts. Click a person to give or take points, write a note, or link their Kick, Twitch and YouTube accounts so one person keeps one balance whichever platform they chat from. **Merge** joins two entries.
+**People → Users & points** lists everyone with their points and linked accounts. Click a person (or their name on the Chat history page) to give or take points, write a note, see their **Chat log** or **Download CSV** of what they wrote, or **Red-flag** them. To keep one balance whichever platform someone chats from:
+
+- **Link another platform account**: pick the platform and type their name there. If Core already knows that name, the two become one person and their points add up; if not, their first chat line on that platform joins this person.
+- **Merge another person into this one**: type part of their name, press **Find**, and pick them from the list. Core asks first, naming both people and their points, because a merge can't be undone.
 
 ![Users & points](images/sc-users.png)
 
 ## 8. Chat history
 
-Core shows chat live without keeping it. If you want a record, turn on **Chat history log** (same settings page). **People → Chat history** then shows every message with search, a platform filter and **Download CSV** (everything, or one person's messages from their user page).
+Core shows chat live without keeping it. If you want a record, turn on **Chat history log** (same settings page). **People → Chat history** then shows the newest 200 messages that match the search, the platform filter and **🚩 only** (it says when there are more), and **Download CSV** saves every matching line, not only the 200 on screen. Click a name to open that person's page; their **Chat log** button brings you back here with only their lines (the × next to their name shows everyone again).
+
+### Red flags
+
+**People → Red flags** keeps trolls and spam bots off your stream. Write phrases (one per line; case doesn't matter, whole words only, `*` stands for any letters, so `scam*` catches "scammer"). A chat line with one of them red-flags its sender, and Core then keeps that person off every overlay and out of Stream Rooms: no chat, reactions, commands, chat games, points, credits or alerts. Their lines are still saved in Chat history when it is on, marked 🚩. Moderators and you are never flagged by a phrase unless you untick **Never flag moderators or the streamer**.
+
+- **Check past chat** reads the saved history and lists who already said a phrase; nobody is flagged until you tick them and press **Red-flag ticked chatters**.
+- **Flag a name by hand** at the bottom of the list, or press **Red-flag** on a person's page.
+- **Unflag** takes someone off the list; a message at the bottom offers **Undo** (or Ctrl+Z) for ten seconds, in case you hit the wrong row mid-stream.
+- **Only for red-flagged chatters** (under Save chat history) keeps just their lines and nobody else's.
 
 ![Chat history](images/sc-chat-history.png)
 
@@ -189,9 +239,10 @@ Core shows chat live without keeping it. If you want a record, turn on **Chat hi
 
 Every message that reaches an overlay or Stream Rooms carries:
 
-- the platform, the chatter's name, colour and badges (mod, sub, VIP) and their **profile picture** (YouTube sends it; Kick is looked up; Twitch has none yet);
-- **emotes** as pictures: Twitch emotes plus BetterTTV, FrankerFaceZ and 7TV, Kick emotes, and YouTube's custom emoji;
-- **who it replies to**: a message sent with Kick's or Twitch's reply button shows "↩ Replying to *Name*: what they said" on the chat overlay and in Stream Rooms. (On Twitch the "@Name" at the start of such a reply is left out, because the reply line already says who it's for. YouTube live chat has no reply button.)
+- the platform, the chatter's name, colour and badges (mod, sub, VIP) and their **profile picture** (YouTube sends it; Kick is looked up; Twitch is looked up once you connect your Twitch account, section 5), saved by Core;
+- whether it's **paid** (Super Chats, Kicks, Bits) or **highlighted** with Twitch channel points: the chat overlay draws "Highlight My Message" in Twitch's purple box and a "Gigantify an Emote" message with its emote three times bigger, and Stream Rooms gives them a purple or gold bubble;
+- **emotes** as pictures: Twitch emotes plus BetterTTV, FrankerFaceZ and 7TV (animated ones move), Kick emotes, and YouTube's custom emoji;
+- **who it replies to**: a message sent with Kick's or Twitch's reply button shows "↩ Replying to *Name*: what they said" on the chat overlay and in Stream Rooms. (On Twitch the "@Name" at the start of such a reply is left out, because the reply line already says who it's for, and the reply's emotes land in the right place. On YouTube a reply to a Super Chat shows the same way.)
 - the chatter's **title** from chat games (*Regular*, *Die-hard*, *Legend*), once they have one.
 
 ---
@@ -202,7 +253,7 @@ Every message that reaches an overlay or Stream Rooms carries:
 
 Commands start with `!` (the prefix is a setting). `!help` lists the commands that are on right now, including the reaction and chat game commands.
 
-**Settings → Command groups** turns whole sets on or off without a restart: *core* (`!help`, `!permit`, always on), *points*, *reactions*, *chat games*, *credits*, *market*, and one group per game (*minecraft*, *factorio*, *openttd*). A group tied to a feature is only on while that feature is on, so turning points off also silences `!points`.
+**Settings → Command groups** turns whole sets on or off without a restart: *core* (`!help`, `!permit`, always on), *points*, *reactions*, *chat games*, *credits*, *market*, and one group for each game plugin you installed (*minecraft*, *factorio*, *openttd*...). A group tied to a feature is only on while that feature is on, so turning points off also silences `!points`.
 
 ![Command groups](images/sc-cfg-groups.png)
 
@@ -216,15 +267,15 @@ Commands start with `!` (the prefix is a setting). `!help` lists the commands th
 
 ## 11. Chat reactions
 
-A reaction is an emoji, an emote or a `!command` that plays an effect in Stream Rooms: tomatoes, roses, confetti, a boot, the lights flickering, a sign over someone's head. When Stream Rooms isn't running, a fallback overlay (`/overlay/reactions.html`) plays the simpler ones.
+A reaction is an emoji, an emote or a `!command` that plays an effect in Stream Rooms: tomatoes, roses, confetti, a boot, the lights flickering, a sign over someone's head. When Stream Rooms isn't running, the reactions overlay (`/overlay/reactions.html`) plays the simpler ones.
 
 **Settings → Reactions** is where you decide what chat can throw and who may. Saving applies at once.
 
 ![Reactions](images/sc-cfg-reactions.png)
 
-- **Reactions on**, and **Send effects to**: *auto* (Stream Rooms when it's connected, otherwise the fallback overlay), *game* or *overlay*.
+- **Reactions on**, and **Send effects to**: *auto* (Stream Rooms when it's connected, otherwise the reactions overlay), *Stream Rooms only* or *reactions overlay only*.
 - **Who can be targeted**: *everyone, until they opt out* (`!nothrow`), or only people who opted in (`!throwok`). `!targets` lists what can be aimed at in the current room.
-- **Admins don't pay**, **Refund points if the game drops a reaction**, and **Chat replies** (answers about cooldowns and costs; emoji triggers never get a reply, so chat isn't spammed).
+- **Admins don't pay**, **Refund points if Stream Rooms can't play it**, **Lines Stream Rooms may post per minute**, and **Chat replies** (answers about cooldowns and costs; emoji triggers never get a reply, so chat isn't spammed).
 - Each reaction has its **triggers** (emoji, emote names, commands), an **effect** with its settings, **who** may use it (public, mod, admin; optionally subs or VIPs), **cooldowns** per person, for everyone and per target, a **point cost** (needs chat points on) and **how many** one message may fire.
 - **Pictures**: upload PNG, JPEG or GIF files; a reaction whose object is `img:<name>` throws that picture.
 
@@ -293,9 +344,9 @@ Alerts fire from real events as they happen: follows, subs, resubs and gifted su
 
 A rolling list of everyone who chatted this stream. **Overlays → Credits**:
 
-- **Feature + roll**: turn it on, then **Roll credits (freeze list)** to lock the list and loop it, **Live list** to let newcomers join the roll, **Play once** (or **Play once, then clear**, which leaves the screen empty afterwards), **Hold still**, **Pause**, **Restart**, and **Download CSV**. The list under the preview updates live and shows mods (★), message counts and sub / VIP / paid.
+- **Feature + roll**: **Credits on** is the one switch for collecting names (while it's off, a red line on this page and on Live controls says so, with a **Turn on** button). **Roll credits** freezes the list and loops it, **Live list** lets newcomers join the roll, **Play once** (or **Play once, then clear**, which leaves the screen empty afterwards), **Hold still**, **Pause**, **Restart roll**, and **Download CSV**. Live controls has the same buttons with the same names. The list under the preview updates live and shows mods (★), message counts and sub / VIP / paid.
 - **Style**: nine **motions** (Classic crawl, crawl down, Star Wars, cards, fade, slides, a name tape, Teletype, Matrix), presets along the top, and tabs for the copy (title, subtitle, footer), type, colours, layout and list order. Edits preview live; **Save look** keeps them.
-- **Settings → Points, permissions + chat → Chat credits** has the roster filters: leave your own channel out, the shortest message that counts, and names to ignore (the built-in bot list applies when it's empty).
+- **Settings → Points, permissions + chat → Chat credits** has the roster filters (and says whether credits are on): leave your own channel out, the shortest message that counts, and names to ignore (the built-in bot list applies when it's empty).
 
 ![Credits](images/sc-credits.png)
 
@@ -335,7 +386,7 @@ Viewer trading (`!buy`, `!sell`, `!tickers`) is designed but not switched on yet
 ![Chat overlay: skin, behaviour and custom CSS](images/sc-chat-overlay-look.png)
 
 - **Skin**: **Classic** is Stream Core's look (dark fade, text shadow, coloured badge chips). **Plain** is the bare base most chat CSS packs expect. **Custom CSS only** turns everything off so your CSS is the whole look.
-- **Behaviour**: **Hide messages after** so many seconds (0 keeps them), **Messages kept on screen**, **Newest message on top**, **Show chatter profile pictures** (Kick and YouTube pictures, and Twitch ones once your account is connected, section 5), **Sound volume** and **At most one sound every** so many seconds for busy chats. **Save behaviour** applies within a few seconds.
+- **Behaviour**: **Hide messages after** so many seconds (0 keeps them), **Messages kept on screen**, **Newest message on top**, **Show chatter profile pictures** (on unless you switched it off; Kick and YouTube pictures, and Twitch ones once your account is connected, section 5; where pictures come from and the names that never get one are under **Settings → Core + chat platforms → Chatter profile pictures**), **Sound volume** and **At most one sound every** so many seconds for busy chats. **Save behaviour** applies within a few seconds.
 - **Custom CSS**: paste the CSS you already have. The overlay's layout is the Streamlabs Chat Box one (`#log`, one `div` per message with `data-from`, `.meta` with `.badges`, `.name` and `.colon`, then `.message` and `.emote`), with StreamElements' names alongside, so Streamlabs, StreamElements and OBS Custom CSS written for those widgets works here with little or no change. The **Selector cheat sheet** under the box lists everything, and `overlay\CHAT.md` has the full notes and CSS variables (font, size, colour, emote size, the background fade).
 - **Pictures and sounds**: a **Background picture**, picture badges (**Mod badge**, **VIP badge**, **Sub badge**, …) that replace the text chips, a **New message sound** and a **Paid message sound** for Super Chats and Kicks. **Upload** takes PNG, JPEG, GIF, WebP or WebM for pictures and MP3, OGG or WAV for sounds; **Remove** takes them away again. The files land in `overlay\assets\chat\`, so dropping them there by hand works too. Sounds play inside OBS and XSplit; a normal browser tab needs one click on the page first (a browser rule, not Core's).
 
@@ -344,7 +395,9 @@ Viewer trading (`!buy`, `!sell`, `!tickers`) is designed but not switched on yet
 The same rules can go into OBS's own **Custom CSS** box on the browser source instead, if you prefer to keep them there.
 
 
-Each overlay is a web page. Add it as a **Browser source** (OBS) or **Webpage source** (XSplit) with a transparent background, one source per overlay, so you can place and size each on its own. **On stream → Sources & overlays** lists every address with a **Copy** button.
+Each overlay is a web page. Add it as a **Browser source** (OBS) or **Webpage source** (XSplit) with a transparent background, one source per overlay, so you can place and size each on its own. **Overlays → Sources & overlays** lists every address with a **Copy** button (it shows **Copied ✓** on the button). **Customise** builds an address with the switches you pick; the panel remembers your choices while the dashboard tab stays open, and **Reset switches** goes back to the defaults.
+
+Open an overlay address in a normal browser tab and a small line in the corner says what it sees: whether Core answers, which chat platforms are connected, the platform filter in the address (a misspelt one like `?platform=twich` is ignored, with a note) and how many messages came in. The line never shows inside OBS or XSplit; add `?hint=0` to hide it, or `?hint=1` to show it in OBS too.
 
 Most overlays take switches on their address (which platforms the chat shows, the skin, how long messages stay, which ticker a chart draws, and so on). You don't have to remember them: press **Customise** on the overlay's row. A panel opens with one control per switch; as you change them the address at the bottom rewrites itself, **Copy** puts it on the clipboard, and **Preview** shows the result right there. Nothing is saved in Core, the address *is* the setting, so two browser sources of the same overlay can be set up differently. Settings the overlay reads from `config.yaml` (how long an alert stays, for instance) sit on the same panel with a **Save settings** button, and links lead to the overlay's own pages (the chat look, the alerts tests, the credits editor).
 
@@ -352,16 +405,18 @@ Most overlays take switches on their address (which platforms the chat shows, th
 
 ![Sources & overlays](images/sc-sources.png)
 
+<!-- picture outdated: taken before the Customise buttons, and it still lists game overlays that now come with the game plugins -->
+
 | Overlay | Address | Notes |
 |---|---|---|
 | Chat, all platforms | `http://127.0.0.1:3850/overlay/chat.html` | `?platform=twitch` (or `kick`, `youtube`) for one platform; `?platforms=kick,twitch` for a set; `&badges=0` hides the K / T / Y letters; `?skin=plain`, `?hide=12`, `?top=1`, `?avatars=1`, `?sound=0` override the dashboard settings for one source (next heading) |
 | Alerts | `http://127.0.0.1:3850/overlay/alerts.html` | `?skin=classic` / `card` / `custom`; `?preview=1` shows a sample |
-| End credits | `http://127.0.0.1:3850/overlay/credits.html` | `?motion=matrix&title=THE%20CREW` overrides the saved look |
+| End credits overlay | `http://127.0.0.1:3850/overlay/credits.html` | `?motion=matrix&title=THE%20CREW` overrides the saved look |
 | Replies and chat games boards | `http://127.0.0.1:3850/overlay/replies.html` | `?boards=0` hides boards, `?replies=0` shows boards only |
 | Reactions fallback | `http://127.0.0.1:3850/overlay/reactions.html` | Only needed when Stream Rooms isn't running |
 | Market ticker / board / chart | `…/overlay/market.html`, `market-board.html`, `market-chart.html?symbol=FACT`, `market-cycle.html?symbols=FRG,FACT` | |
-| Minecraft stats | `http://127.0.0.1:3850/overlay/overlay.html` | Health, food, XP, deaths, armour, viewers, chat per minute, power, inventory; `?show=` / `?hide=` pick widgets |
-| OpenTTD companies / ticker | `…/overlay/openttd.html`, `openttd-ticker.html` | |
+| Metrics overlay (Minecraft stats, Minecraft plugin) | `http://127.0.0.1:3850/overlay/overlay.html` | Health, food, XP, deaths, armour, viewers, chat per minute, power, inventory; `?show=` / `?hide=` pick widgets |
+| OpenTTD companies / ticker | `…/overlay/openttd.html`, `openttd-ticker.html` | Only with the OpenTTD plugin installed |
 
 ![The chat overlay, with a reply line](images/sc-overlay-chat.png)
 
@@ -377,27 +432,45 @@ Stream Rooms connects to Core on its own (**Chat tab → Connect**, address `ws:
 - `!curtain open` / `close` / `reveal` (mods) and the **Stage curtain** buttons on **Live controls** run the room's curtain;
 - `!seat` and `!swap` move people.
 
+Stream Rooms also sends its **Hide pictures of** list, which Core adds to **Never show a picture for** (section 5). Red-flagged chatters (section 8) never reach Stream Rooms at all. On the Stream Rooms side, the Audience tab's **Bubbles show** decides which messages get a speech bubble in a busy chat (paid, highlighted, replies...); Core sends every message either way.
+
 Stream Rooms tells Core which effects the current room can play, so reactions never ask for something the room can't do. The full picture of the room side is in the Stream Rooms manual.
 
 ---
 
 # Part 5: Games and companion apps
 
+### Game plugins: adding a game
+
+Games don't ship with Stream Core any more. Minecraft, Factorio, Granvir and OpenTTD are **plugins**, in their own download: [flavr-game-plugins](https://github.com/sensokasucks/flavr-game-plugins) (its Releases page has a zip). The game-side mods and bridges are there too. Core runs fine with no plugins at all; without them there are simply no game cards, game commands or game Market listings.
+
+1. Copy the folder of each game you want into Core's `plugins` folder (so you get `plugins\minecraft\plugin.json`, for example).
+2. Restart Core. The game gets a card under **Settings → Game plugins**.
+3. Tick **Enabled (opt-in)** on its card, fill in its settings, press **Save & apply**, then **Restart Core now** in the bar at the top.
+
+To remove a game: untick it, delete its folder, restart Core. Its settings stay in `config.yaml` in case you put it back. A plugin that can't load shows the error on its card; the rest of Core keeps running. Plugins run inside Core with no sandbox, so install only plugins you trust. Writing your own is in `docs\PLUGINS.md`.
+
 ## 18. Minecraft
 
-Two Fabric mods (in the `fridge-minecraft` folder) let chat reach into the game: the **client mod** reports the player's stats for the overlay (port 3852) and the **server mod** runs commands and the Chat Dynamo (port 3853). Install the pre-built jars, start the game, then turn **Minecraft** on under **Settings → Games** with your in-game name and restart Core. Commands such as `!spawn creeper` or `!give` are in the *minecraft* command group; the Minecraft panel on **Games → Integrations** shows health and lets you push metrics. The **Market** page's Minecraft tab wires the Dividend Dynamo and the Smelt Chest to tickers.
+Needs the **Minecraft** plugin (above). Two Fabric mods (from flavr-game-plugins) let chat reach into the game: the **client mod** reports the player's stats for the overlay (port 3852) and the **server mod** runs commands and the Chat Dynamo (port 3853). Install the pre-built jars, start the game, then turn **Minecraft** on under **Settings → Game plugins** with your in-game name and restart Core. Commands such as `!spawn creeper` or `!give` are in the *minecraft* command group; they only accept a list of harmless mobs, items and effects (no Wither, TNT or command blocks); the Minecraft panel on **Games → Integrations** shows health and lets you push metrics. The **Market** page's Minecraft tab wires the Dividend Dynamo and the Smelt Chest to tickers.
 
-![Settings → Games](images/sc-cfg-games.png)
+![Settings → Game plugins](images/sc-cfg-games.png)
+
+<!-- picture outdated: taken when the page was called "Games" and all four games were built in; now the page is "Game plugins" and a card only shows for each plugin folder in plugins\ -->
 
 ## 19. Factorio, Granvir and OpenTTD
 
-- **Factorio**: run the **Fridge Factorio Stats** bridge (port 3847) next to the game; it reads power, research and kills over RCON and feeds overlays of its own. In Core, turn **Factorio** on under **Settings → Games**. The power and item vaults pay market dividends.
-- **Granvir**: the **Fridge Granvir Stats** plugin (BepInEx, port 3855) reports co-op stats; turn **Granvir** on the same way.
-- **OpenTTD**: Core joins the game's admin port and runs the **Chat Fund**: `!invest` turns points into company cash, `!companies` lists them, and two overlays show the companies and a ticker. Settings are on the Games page (host, admin port and password, points-to-pounds rate, limits).
+Each needs its plugin from flavr-game-plugins (above).
 
-Game toggles need a Core restart; everything else applies live.
+- **Factorio**: run the **Fridge Factorio Stats** bridge (port 3847) next to the game; it reads power, research and kills over RCON and feeds overlays of its own. In Core, turn **Factorio** on under **Settings → Game plugins**. The power and item vaults pay market dividends.
+- **Granvir**: the **Fridge Granvir Stats** plugin (BepInEx, port 3855) reports co-op stats; turn **Granvir** on the same way.
+- **OpenTTD**: Core joins the game's admin port and runs the **Chat Fund**: `!invest` turns points into company cash, `!companies` lists them, and two overlays show the companies and a ticker. Settings are on its card under **Settings → Game plugins** (host, admin port and password, points-to-pounds rate, limits).
+
+Game toggles need a Core restart (the **Restart Core now** bar appears); everything else applies live.
 
 ## 20. Chat Credits and Reactive Image
+
+Both live in their own download now: [fridge-chat-credits](https://github.com/sensokasucks/fridge-chat-credits) and [flavr-reactive-image](https://github.com/sensokasucks/flavr-reactive-image).
 
 - **Fridge Chat Credits** is the standalone, lighter version of the credits roll: it listens to the platforms itself and drives the same overlay without the rest of Core. Use it when you don't need Core at all. Its look keys are the same as Core's credits, so a saved style moves between the two.
 - **Reactive Image** is a small native Windows app for an audio-reactive PNG avatar (idle, soft, speak, loud, plus custom states on hotkeys or from a tablet). Capture its window in OBS or XSplit. It doesn't talk to Core.
@@ -416,16 +489,19 @@ Game toggles need a Core restart; everything else applies live.
 | `config\cast\*.json` | Movie-style credits layouts. |
 | `data\stream_core.db` | Points, users, linked accounts, the chat log, stream attendance. Back this folder up if you care about points. |
 | `data\admin_token.txt` | The generated admin token, when you didn't set one. |
+| `data\Open dashboard.url` | Shortcut that opens the dashboard signed in (rewritten at each start). |
 | `data\twitch_token.json` | Your Twitch sign-in (see section 5). Delete it, or press **Disconnect**, to forget it. |
 | `data\kick_avatars.json`, `twitch_avatars.json`, `chat_games.json`, `reactions_optout.json` | Caches and small state files. |
 | `overlay\assets\alerts\`, `overlay\assets\chat\` | Your alert pictures, videos and sounds; the chat overlay's background, badge pictures and sounds. |
 | `overlay\alerts-custom.css`, `overlay\chat-custom.css` | The custom CSS you pasted for the alerts and the chat overlay. |
+| `plugins\` | Game plugins you installed, one folder each (empty to start with). |
+| `data\avatars\` | Chatters' profile pictures that Core saved. |
 | `.venv\` | Core's private Python. Delete it and run install again if Python ever gets confused. |
 
 ## 22. Safety
 
 - Core listens on **127.0.0.1** only and refuses requests that come from other web sites or that name another host, so a page you visit can't talk to it. Only turn that off (**Settings → Advanced**) if you serve it on your LAN on purpose.
-- The **admin token** is the dashboard's password. Change it under **Settings → Points, permissions + chat → Admin token**; the dashboard switches to the new one as you save.
+- The **admin token** is the dashboard's password. Change it under **Settings → Points, permissions + chat → Admin token** (hidden; **Show** reveals it); the dashboard switches to the new one as you save. Leaving the box empty, or **Reset form to defaults**, keeps the current token.
 - Nothing posts into your chat: Core only reads (the Twitch sign-in asks for permission to post so that a later version can answer commands in chat, but today's Core never does). Alerts, replies and boards are overlays on your own stream.
 - The Twitch sign-in never leaves your PC except to talk to Twitch, and **Disconnect** cancels it at Twitch too.
 - Game bridges (the Minecraft mods, the Factorio bridge) only accept calls from Core.
@@ -434,22 +510,24 @@ Game toggles need a Core restart; everything else applies live.
 
 | Problem | Try this |
 |---|---|
-| The dashboard says the token is wrong | Paste the token from `data\admin_token.txt` (or `points.admin_token` in `config.yaml`) and click **Save**. |
-| Nothing arrives from a platform | **Status**: is it connected? Settings → Core + chat platforms: is it **Enabled**, is the channel right? YouTube: the video id is new every stream. |
+| The dashboard says the token is wrong | Double-click `data\Open dashboard.url`, or paste the token from `data\admin_token.txt` (or `points.admin_token` in `config.yaml`) and click **Save**. |
+| Nothing arrives from a platform | **Status** says whether it's connected and, if not, why. Settings → Core + chat platforms: is it **Enabled**, is the channel right? YouTube: the video is new every stream; paste its link on **Live controls**. |
 | Kick can't find the chat room | Open `https://kick.com/api/v2/channels/<your slug>` in a browser, find `"chatroom": {"id": …}` and put that number in `kick.chatroom_id` (Settings → Advanced). |
 | A chat command does nothing | Settings → Command groups: is its group on? Settings → Chat commands: its permission and whether another command owns the name. Try it in the **Command tester**. |
 | `!points` says points are off | Settings → Points, permissions + chat → **Chat points** on. |
 | Tomatoes don't fly | Settings → Reactions → **Reactions on**; the reaction's permission, cooldown and cost; Stream Rooms' Games tab → **Play reactions**; without Stream Rooms, add the reactions overlay. |
 | Alerts don't show | Add `/overlay/alerts.html` as a browser source; test from **Live controls**. Follows and subs need the platform connected. |
 | Credits are empty | Overlays → Credits → turn it on; the list fills as people chat. Check the roster filters under Settings → Points, permissions + chat → Chat credits. |
-| The game toggle didn't take | Minecraft, Factorio, Granvir and OpenTTD switches need a Core restart. |
+| The game toggle didn't take | Minecraft, Factorio, Granvir and OpenTTD switches need a Core restart: press **Restart Core now** in the bar at the top. |
+| There's no card for my game | Games are plugins now: copy the game's folder from flavr-game-plugins into `plugins\` and restart Core. |
+| Someone's picture keeps coming back | Take the name off **Never show a picture for** in Core *and* off **Hide pictures of** in Stream Rooms. |
 | Stream Rooms says it isn't connected | Start Core first; in Stream Rooms' Chat tab check **Core address** is `ws://127.0.0.1:3850/ws` and click **Retry now**. |
-| The window closed with an error | Run **start.bat** again and read the last lines. Running **install.bat** again repairs the packages without touching your settings. |
+| The window closed with an error | Run **START Stream Core.bat** again and read the last lines. Running **install.bat** again repairs the packages without touching your settings. |
 
 ## 24. Quick reference
 
 - **Ports**: Core 3850 (dashboard, overlays, Stream Rooms); Minecraft mods 3852 and 3853; Factorio bridge 3847; Granvir 3855.
-- **Go-live checklist**: start Core (start.bat), start Stream Rooms, open OBS with the overlays, check **Status**, keep **Live controls** open.
+- **Go-live checklist**: start Core (START Stream Core.bat), paste the YouTube live link on **Live controls** if you stream there, start Stream Rooms, open OBS with the overlays, check **Status**, keep **Live controls** open.
 - **Mid-stream**: **Live controls** for the curtain, test alerts, chat games and credits; the **Run** tab of Chat games for polls, trivia and the request queue.
 - **Ending**: **Live controls → Roll credits** (or Play once), then close the curtain.
 - **Viewer commands**: `!help`, `!points`, `!claim`, `!predict`, `!duel`, `!slots`, `!heist`, `!1`/`!2`/`!3`, `!rate`, `!request`, `!queue`, `!clip`, `!answer`, `!seat`, `!swap`, `!streak`, `!tomato`, `!sign`, `!highfive`, `!nothrow` / `!throwok`.

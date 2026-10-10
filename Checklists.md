@@ -14,12 +14,6 @@
 | Admin hub | [admin-hub.md](Checklist-Admin-Hub) | `/admin/` tabs, save/merge, APIs |
 | Overlays (shared) | [overlays.md](Checklist-Overlays) | Webpage sources, ports, query filters |
 | Game plugins | [plugins.md](Checklist-Plugins) | `plugins/`, `core/plugins.py`, `core/plugin_api.py`, `core/plugin_manifest.py`, Settings → Game plugins |
-| Minecraft | [minecraft.md](Checklist-Minecraft) | Fabric mods, NeoForge, dynamo/vault/chest, :3852/:3853 |
-| Factorio | [factorio.md](Checklist-Factorio) | Stats bridge :3847, Chat Dynamo, vaults |
-| Granvir | [granvir.md](Checklist-Granvir) | BepInEx plugin, mock :3855, host-only writes |
-| OpenTTD | [openttd.md](Checklist-Openttd) | Admin Port, Chat Fund, FridgeChatFund GS |
-| Chat Credits (standalone) | [chat-credits-standalone.md](Checklist-Chat-Credits-Standalone) | `:3854` app — only if that package is in play |
-| Reactive Image | [reactive-image.md](Checklist-Reactive-Image) | Native avatar :3851 |
 
 ## Always-on companions
 

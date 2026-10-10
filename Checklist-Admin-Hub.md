@@ -13,9 +13,14 @@ Tabs, in order:
 - [ ] **Settings → Game plugins** — one card per installed plugin from its `plugin.json` `settings` (enabled tick, status, links, errors); empty state when `plugins/` is empty (see [plugins.md](Checklist-Plugins))
 - [ ] **Credits** — enable, roll/loop/once/hold/once-then-clear, pause, restart, CSV download, live list over `/ws`, style editor, pins, preview (see [credits-core.md](Checklist-Credits-Core))
 - [ ] **Alert test** — fire kinds + skin + custom CSS (see [alerts.md](Checklist-Alerts))
-- [ ] **Users & Points** — search, adjust, link identities, CSV
-- [ ] **Chat History** — only fills when `chat_log.enabled`
+- [ ] **Users & Points** — search, adjust, link another platform account **by name** (`POST /users/{id}/link` with `username` and no `platform_user_id`: the known account by that name, else a `name:` placeholder their first chat line claims), merge by name search (confirm names both people and their points), per-person Chat log / Download CSV / Red-flag
+- [ ] **Chat History** — only fills when `chat_log.enabled`; shows the newest 200 and says so; names open the person; Download CSV follows the platform / search / 🚩 filters (`GET /chat/export?platform=&q=&flagged=`)
+- [ ] **Red flags** (People) — its own page (`#redflags`), not a card on Chat history; Unflag offers Undo (`DELETE /red-flags/{id}` returns `removed`, `POST /red-flags/restore` puts it back)
 - [ ] **Config** — hybrid editor for `config.yaml` + `commands.json`; advanced fields accordion; **Reactions** editor; command group table; overlay module checkboxes
+- [ ] One name per page: menu, Settings pills (same order as the menu), page title and in-app links use the same words ("Points, permissions + chat", "Game plugins", "Sources & overlays" under Overlays). No banner or hint points at a "Config" menu. Live controls is the landing page (`tab-live` is the `active` panel in the HTML).
+- [ ] Credits on/off has one switch, on the Credits page (`PUT /credits/enabled`); a config save keeps the live `credits.enabled`. While off, the Credits page and Live controls show a red "Credits are off" line with **Turn on**, and the play state never says "Looping". Live controls and Credits page buttons share labels.
+- [ ] Sources & overlays: Customise remembers its switches and open panels in `sessionStorage` (per browser tab); Copy shows "Copied ✓" on the button.
+- [ ] Sub-page pills are a `role=tablist` (arrow keys move). Status cards are `<section>` with a heading, not `<legend>` outside a fieldset. **Start a new stream now** asks first.
 
 APIs that the tabs depend on must not disappear:
 
@@ -31,7 +36,8 @@ APIs that the tabs depend on must not disappear:
 
 Auth:
 
-- [ ] `_auth` never accepts `change-me` / empty. Fallback token lives in `data/admin_token.txt` and is printed at startup.
+- [ ] `_auth` never accepts `change-me` / empty. Fallback token lives in `data/admin_token.txt`. The console never prints the whole token (address + first 4 characters); Core writes `data/Open dashboard.url` (`/admin/#token=…`, the page stores it and strips it from the address bar), `core.open_dashboard` opens it at start.
+- [ ] A config save with an empty / placeholder `points.admin_token` keeps the live token (`keep_admin_token`); "Reset form to defaults" leaves the token box alone. Tests: `tests/test_admin_token.py`.
 - [ ] `api()` unwraps FastAPI `detail` (`readableError`); a 401 calls `needToken()` (token box shown + highlighted + focused, message says where the token lives). Saving Config with a new `points.admin_token` updates the browser's stored token (`cfg-save`).
 
 Save rules:
@@ -65,6 +71,14 @@ Save rules:
 - [ ] Routes are `#page/sub`; Back works; last page + last sub per page remembered in localStorage.
 - [ ] Search (`/`) indexes nav items (+ `data-keywords`), sub-page pills, labels, legends and credits editor chips; a new setting with a `<label>` is searchable with no extra work.
 - [ ] Element ids used by admin.js are unchanged by layout work — move markup, don't rename ids.
+
+## Feedback and restarts (review batch 4)
+
+- [ ] Status and Live controls show each platform's `platformLine()` ("Connected · last message …" or `last_error` + link to the setting) from `/api/admin/status`. Live controls lists platforms that need a look; with nothing on it shows `firstRunHint()`.
+- [ ] Live controls "YouTube live video" card (`#live-yt-card`, shown while YouTube is on) → `POST /api/admin/platforms/youtube/video`, any YouTube link. Pasted links are cleaned in the UI (`cleanYouTube` / `cleanKick` / `cleanTwitch`), on save (`clean_platform_fields`) and in the adapters (`core/platform_links.py`). Tests: `tests/test_status_feedback.py`.
+- [ ] Saves return `restart_needed` (from `core/restart.py`, compared with `state.boot_config`) and only mention a restart then; `#restart-banner` with **Restart Core now** while the list isn't empty. `POST /api/admin/restart`: exit code 75 under the START .bat loop (`STREAM_CORE_SUPERVISED=1`), re-exec on Linux/macOS, else 409 with what to do. Port change asks first.
+- [ ] User page buttons (points, link, merge, notes), credits play buttons and CSV downloads (`downloadFile`) never fail silently: result or plain error next to the button.
+- [ ] "Reload from disk" buttons (`RELOAD_BUTTONS`) confirm when their section is dirty (capture-phase click guard).
 
 ## Accessibility (2026-10)
 
