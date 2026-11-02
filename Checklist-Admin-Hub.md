@@ -1,5 +1,7 @@
 # Checklist — Admin hub
 
+> **For developers.** This page is a copy of [`checklists/admin-hub.md`](https://github.com/sensokasucks/flavr-leftovers/blob/main/checklists/admin-hub.md) in the repository. Streamers: start at [Home](Home).
+
 Home: `fridge-stream-core/admin/` (`index.html`, `admin.js`, `admin.css`) + `api/admin_routes.py`. URL: `http://127.0.0.1:3850/admin/`.
 
 ## Must keep
@@ -7,17 +9,21 @@ Home: `fridge-stream-core/admin/` (`index.html`, `admin.js`, `admin.css`) + `api
 Tabs, in order:
 
 - [ ] **Status** — adapters, games, credits on/off + unique count, points on/off
+- [ ] **Paid** (On stream, `#paid`) — paid messages, tips and subs with tick boxes, filters remembered in `localStorage`, badge in the menu (`data-title="Paid"` keeps the page title clean); see [paid.md](Checklist-Paid)
 - [ ] **Sources & overlays** — copyable Webpage URLs + descriptions, including sibling Fridge apps
 - [ ] **Integrations** — command tester (dry-run / live), per-game sub-panels, health recheck, metrics test, overlay preview
-- [ ] **Market** — tape + per-game vault/dynamo knobs (see [market.md](Checklist-Market)); one sub-page per game plugin with `market` fields, drawn from its `plugin.json`
-- [ ] **Settings → Game plugins** — one card per installed plugin from its `plugin.json` `settings` (enabled tick, status, links, errors); empty state when `plugins/` is empty (see [plugins.md](Checklist-Plugins))
+- [ ] **Plugin pages** — a running plugin's `pages` get menu entries (Gamer Stonks is one: tape, listings, per-game vault/dynamo knobs from each plugin's `market` block); old `#market` links open `#plg-stonks-main` (see [market.md](Checklist-Market))
+- [ ] **Settings → Plugins** — one card per installed plugin from its `plugin.json` `settings` (enabled tick, status, links, errors); empty state when `plugins/` is empty (see [plugins.md](Checklist-Plugins))
+- [ ] **Stored files** (Overlays, `#files`) — every uploaded picture / video / sound / font once; Upload (several at a time), Copy CSS, Rename, Replace…, Delete (asks, names the places it empties), "Used by" per file (see [stored-files.md](Checklist-Stored-Files))
+- [ ] **Chat widgets** (Overlays, `#widgets`) — import a StreamElements / Streamlabs widget zip or pasted code, Copy OBS address, Settings & preview (one control per field, the widget's buttons), code editor, Rename, Delete (see [widgets.md](Checklist-Widgets))
+- [ ] **Audience looks** (Overlays, `#looks`) — Stream Rooms' bubbles, silhouettes (built-in or stored pictures) and looks per group with a random mix; preview; saves on its own (see [audience-looks.md](Checklist-Audience-Looks))
 - [ ] **Credits** — enable, roll/loop/once/hold/once-then-clear, pause, restart, CSV download, live list over `/ws`, style editor, pins, preview (see [credits-core.md](Checklist-Credits-Core))
 - [ ] **Alert test** — fire kinds + skin + custom CSS (see [alerts.md](Checklist-Alerts))
 - [ ] **Users & Points** — search, adjust, link another platform account **by name** (`POST /users/{id}/link` with `username` and no `platform_user_id`: the known account by that name, else a `name:` placeholder their first chat line claims), merge by name search (confirm names both people and their points), per-person Chat log / Download CSV / Red-flag
 - [ ] **Chat History** — only fills when `chat_log.enabled`; shows the newest 200 and says so; names open the person; Download CSV follows the platform / search / 🚩 filters (`GET /chat/export?platform=&q=&flagged=`)
-- [ ] **Red flags** (People) — its own page (`#redflags`), not a card on Chat history; Unflag offers Undo (`DELETE /red-flags/{id}` returns `removed`, `POST /red-flags/restore` puts it back)
+- [ ] **Red flags** (People) — its own page (`#redflags`), not a card on Chat history; Unflag offers Undo (`DELETE /red-flags/{id}` returns `removed`, `POST /red-flags/restore` puts it back). **Custom flags** card on the same page saves through `PUT /red-flags` (`custom`); its own Unflag + Undo (`DELETE /red-flags/custom/{id}`, `POST /red-flags/custom/restore`)
 - [ ] **Config** — hybrid editor for `config.yaml` + `commands.json`; advanced fields accordion; **Reactions** editor; command group table; overlay module checkboxes
-- [ ] One name per page: menu, Settings pills (same order as the menu), page title and in-app links use the same words ("Points, permissions + chat", "Game plugins", "Sources & overlays" under Overlays). No banner or hint points at a "Config" menu. Live controls is the landing page (`tab-live` is the `active` panel in the HTML).
+- [ ] One name per page: menu, Settings pills (same order as the menu), page title and in-app links use the same words ("Points, permissions + chat", "Plugins", "Sources & overlays" under Overlays). No banner or hint points at a "Config" menu. Live controls is the landing page (`tab-live` is the `active` panel in the HTML).
 - [ ] Credits on/off has one switch, on the Credits page (`PUT /credits/enabled`); a config save keeps the live `credits.enabled`. While off, the Credits page and Live controls show a red "Credits are off" line with **Turn on**, and the play state never says "Looping". Live controls and Credits page buttons share labels.
 - [ ] Sources & overlays: Customise remembers its switches and open panels in `sessionStorage` (per browser tab); Copy shows "Copied ✓" on the button.
 - [ ] Sub-page pills are a `role=tablist` (arrow keys move). Status cards are `<section>` with a heading, not `<legend>` outside a fieldset. **Start a new stream now** asks first.
@@ -28,11 +34,13 @@ APIs that the tabs depend on must not disappear:
 - [ ] `POST /api/admin/commands/test`
 - [ ] `POST /api/admin/games/{id}/metrics-test`
 - [ ] `GET /api/admin/games/{id}/health`
-- [ ] `GET /api/admin/plugins`, `PUT /api/admin/plugins/{id}/settings` (manifest fields only, merged), `PUT /api/admin/market/settings`
+- [ ] `GET /api/admin/plugins`, `PUT /api/admin/plugins/{id}/settings` (manifest fields only, merged; `market` fields apply live)
 - [ ] `GET/PUT /api/admin/command-groups` + `POST .../reload`
 - [ ] `GET /api/admin/credits` including `cast` + the Credits write routes
-- [ ] Market admin routes used by the Market tab
+- [ ] `/plugin-pages/<id>/...` serves only the plugin's `pages/` folder
 - [ ] `GET/PUT /api/admin/reactions` + `POST /api/admin/reactions/test` (see [reactions.md](Checklist-Reactions))
+- [ ] `GET/POST /api/admin/widgets`, `GET/PUT/DELETE /api/admin/widgets/{name}`, `POST /api/admin/widgets/{name}/button` (see [widgets.md](Checklist-Widgets))
+- [ ] `GET/POST /api/admin/media`, `PUT/DELETE /api/admin/media/{name}`; `POST /api/admin/overlays/{alerts|chat}/assets/{slot}` takes `{file, kind}` or `{data, filename}` (see [stored-files.md](Checklist-Stored-Files))
 
 Auth:
 
@@ -43,7 +51,7 @@ Auth:
 Save rules:
 
 - [ ] Config save writes the same files the wizard / humans edit (`config.yaml`, `commands.json`).
-- [ ] Save merges unknown keys. It does not drop `command_groups`, `*.market`, `credits`, `overlay.modules`, `reactions`, or game blocks. The full Config save keeps the live `reactions` block.
+- [ ] Save merges unknown keys. It does not drop `command_groups`, `*.market` (plugins' market fields stay as the Gamer Stonks page saved them), `credits`, `overlay.modules`, `reactions`, or game blocks. The full Config save keeps the live `reactions` block.
 - [ ] Credits enable is hot-applied. Platform adapter settings hot-apply (only changed platforms reconnect); game toggles and port still need a restart — the UI must not claim otherwise.
 - [ ] Groups + commands can hot-reload without a full process restart.
 
@@ -57,7 +65,7 @@ Save rules:
 
 - [ ] Every tab button in `index.html` has a matching panel and loader in `admin.js`.
 - [ ] Status still lists each installed game plugin (Minecraft, Factorio, Granvir, OpenTTD when installed) with running / config / error.
-- [ ] Sources list still includes chat, stats overlay, alerts, credits, market, OpenTTD, plus sibling ports 3847 / 3851 / 3854 / 3855.
+- [ ] Sources list still includes chat, stats overlay, alerts, credits, OpenTTD, installed plugins' overlays (Gamer Stonks' market pages), plus sibling ports 3847 / 3851 / 3854 / 3855.
 
 ## Navigation (2026-09 rebuild)
 
@@ -65,7 +73,7 @@ Save rules:
 - [ ] Flat sidebar, no collapsible groups. Settings sub-pages are sidebar items (`data-tab="config" data-sub="…"`); the config pill bar is hidden.
 - [ ] Pages with `.acc-stack[data-acc]` show one sub-page at a time (`showSub`); `data-aside` sections (Credits / Alerts preview) stay visible beside every sub-page.
 - [ ] Save config.yaml bar shows only on the yaml sub-pages (core, games, points, advanced); Reactions / groups / commands keep their own save buttons — and those stay **visible** (hide `.config-savebar` there, never every `.config-actions`).
-- [ ] Every page with settings has the **page save bar** (`.page-savebar`, admin.js "Page save bar"): Chat games, Credits, Alerts, Market, and Config → Reactions / Command groups / Chat commands. A new block of settings is added to its `sections` list (scope or fields + its own Save button or save function), or with `PAGE_SAVER.add(...)` when it is drawn later (game plugins' Market sub-pages) — otherwise its edits are never flagged or saved by the bar / Ctrl+S.
+- [ ] Every page with settings has the **page save bar** (`.page-savebar`, admin.js "Page save bar"): Chat games, Credits, Alerts, and Config → Reactions / Command groups / Chat commands. A new block of settings is added to its `sections` list (scope or fields + its own Save button or save function), or with `PAGE_SAVER.add(...)` when it is drawn later (game plugins' Market sub-pages) — otherwise its edits are never flagged or saved by the bar / Ctrl+S.
 - [ ] Unsaved edits: orange dot on the sidebar item and sub-page pill; leaving that page (sidebar, Back) asks first; closing the tab asks (`beforeunload`). Action / test fields are not sections.
 - [ ] Each block's own Save button keeps working; the bar clicks it (or calls its save function), and only clears a block when a write call succeeded (`apiWrites` / `apiFails` counters in `api()`).
 - [ ] Routes are `#page/sub`; Back works; last page + last sub per page remembered in localStorage.

@@ -1,5 +1,7 @@
 # Chat games + crowd moments
 
+> **For developers.** This page is a copy of [`fridge-stream-core/docs/CHAT_GAMES.md`](https://github.com/sensokasucks/flavr-leftovers/blob/main/fridge-stream-core/docs/CHAT_GAMES.md) in the repository. Streamers: start at [Home](Home).
+
 Chat-driven crowd moments and games: emote combos, the hype meter, cheer vs boo, a group launch, streaks and titles, seats, predictions, duels, slots, heists, trivia, polls, ratings, requests and moments.
 
 Core owns every rule, the same way it does for chat reactions: commands, permissions, cooldowns, timers and points. What viewers see goes out two ways:

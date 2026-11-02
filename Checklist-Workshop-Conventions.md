@@ -1,13 +1,15 @@
 # Checklist — Workshop conventions
 
-Home: repo root. Map: [README.md](Home).
+> **For developers.** This page is a copy of [`checklists/workshop-conventions.md`](https://github.com/sensokasucks/flavr-leftovers/blob/main/checklists/workshop-conventions.md) in the repository. Streamers: start at [Home](Home).
+
+Home: repo root. Map: [README.md](https://github.com/sensokasucks/flavr-leftovers/blob/main/README.md).
 
 ## Must keep
 
 - [ ] Project prefix is `fridge-`. No new `xsplit-*` folders.
 - [ ] One concern per folder. Platforms = adapters. Games = plugins (`fridge-stream-core/plugins/<id>/`). Overlays = dumb HTML.
 - [ ] Bind loopback (`127.0.0.1`) by default. Do not expose ports to the internet in examples or start scripts.
-- [ ] Loopback is not enough: browsers can reach it. HTTP apps keep the local guard — Python apps via `core/local_guard.py` (Core's copy and the one in the fridge-chat-credits repo stay in sync), game bridges via Core's `X-Fridge-Core: 1` header + no `Origin` + loopback `Host`. No `Access-Control-Allow-Origin: *` on write endpoints.
+- [ ] Loopback is not enough: browsers can reach it. HTTP apps keep the local guard — Python apps via `core/local_guard.py` (Core's copy and the one in the fridge-chat-credits repo stay in sync), game bridges via Core's `X-Fridge-Core: 1` header + no `Origin` + loopback `Host`. No `Access-Control-Allow-Origin: *` on write endpoints. Game-only links (WebSocket `hello`, market POSTs) refuse browsers outright, loopback pages included.
 - [ ] Ports stay put:
 
   | Port | Owner |

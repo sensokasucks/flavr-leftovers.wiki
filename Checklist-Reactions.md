@@ -1,5 +1,7 @@
 # Checklist — Chat reactions
 
+> **For developers.** This page is a copy of [`checklists/reactions.md`](https://github.com/sensokasucks/flavr-leftovers/blob/main/checklists/reactions.md) in the repository. Streamers: start at [Home](Home).
+
 Home: `fridge-stream-core/core/reactions.py`. Spec: [docs/REACTIONS.md](Stream-Core-Reactions). Admin: Config → Reactions. Overlay: `/overlay/reactions.html`.
 
 ## Must keep
@@ -12,14 +14,15 @@ Home: `fridge-stream-core/core/reactions.py`. Spec: [docs/REACTIONS.md](Stream-C
 - [ ] Emoji triggers never post chat replies. Commands may.
 - [ ] A `commands.json` command (or `!permit`) with the same name wins over a reaction command. The editor lists clashes.
 - [ ] Only a WebSocket that sent `hello` may send `room_state` / `reaction_result` / `say` / `overlay`. `say` is rate limited and length-capped. Unknown frames are ignored (old overlays still just send `ping`).
+- [ ] `hello` (and `avatars_hide_import`) is refused with `hello_refused` from a browser socket (`Origin` / `Sec-Fetch-Site`), even a loopback page, and from another device without the admin token (`?token=` or `hello` data `token`). Stream Rooms' Godot socket sends no `Origin`; keep it that way (no `handshake_headers` Origin).
 - [ ] `reaction` events go only to hello'd game sockets when routed to the game; the overlay route is a broadcast with `route:"overlay"`, and the overlay ignores other routes.
 - [ ] `PUT /api/admin/config` keeps the live `reactions` block; only `PUT /api/admin/reactions` changes it (and hot-applies).
 - [ ] Overlay text from chat is set with `textContent` only.
 - [ ] Opt-outs persist in `data/reactions_optout.json`.
-- [ ] Pictures (`core/reaction_images.py`): `GET /reactions/images/<file>` serves only a bare file name with a png/jpg/gif extension from `data/reaction_images/` then `overlay/assets/reactions/` (no path traversal). Uploads are admin-only, type sniffed from bytes, capped at 5 MB, and written only to `data/reaction_images/` (local, gitignored). Delete never touches built-ins.
+- [ ] Pictures (`core/reaction_images.py`): `img:<name>` finds a Stored files picture (PNG / JPEG / GIF / WebP, `/media/…`) first, then an older upload left in `data/reaction_images/`, then a built-in in `overlay/assets/reactions/`. `GET /reactions/images/<file>` serves only a bare file name with a png/jpg/gif extension from those two folders (no path traversal). Uploads are admin-only, type sniffed from bytes, capped at 5 MB, and stored in Stored files under exactly that name (a name used by a different stored file is refused). At start older uploads move into Stored files (`import_legacy`; removed from `data/reaction_images/` once stored). Delete on the Reactions page only removes an older upload; stored pictures are deleted on Stored files, which resets reactions using them to their default object unless a built-in has the name; Rename there rewrites `img:old` in the reactions config. Built-ins are never deleted. See [stored-files.md](Checklist-Stored-Files).
 - [ ] `ReactionEngine.play()` (chat games) skips the rules but keeps routing, `system: true`, and refunds a `charge` when the game reports `dropped`.
 - [ ] `{args}` reactions (sign) take all typed words as text (no target / count); `TARGET_REQUIRED` effects (highfive, seat_swap) refuse a missing or self target.
-- [ ] Emote pictures only use https URLs learned from chat (`EmoteBook`); the fallback overlay only loads `/reactions/images/` or https.
+- [ ] Emote pictures only use https URLs learned from chat (`EmoteBook`); the fallback overlay only loads `/reactions/images/`, `/media/` or https.
 - [ ] Stage frames: Core → game `stage` {action: curtain, value: open|close|reveal|toggle} only to hello'd game sockets (`send_stage`); game → Core `stage_state` {curtain} kept in `status().stage`. `POST /api/admin/stage` and mods' `!curtain` (chat games `stage`) are the only senders.
 - [ ] New built-in entries go in `LATER_DEFAULTS` and are seeded once via `reactions.seeded_defaults`; a deleted entry is never re-added.
 - [ ] Target names compare with `target_key` (no case, spaces, `_ - .` or `@`), so YouTube handles (`@Name`) match however they're typed; opt lists ignore `@`; replies use one `@`.

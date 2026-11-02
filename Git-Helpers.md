@@ -1,5 +1,7 @@
 # Git — FlaVR Leftovers
 
+> **For developers.** This page is a copy of [`GIT.md`](https://github.com/sensokasucks/flavr-leftovers/blob/main/GIT.md) in the repository. Streamers: start at [Home](Home).
+
 Repo: **https://github.com/sensokasucks/flavr-leftovers** (branch `main`). Changes come in as pull
 requests; after one is merged, update your copy with:
 

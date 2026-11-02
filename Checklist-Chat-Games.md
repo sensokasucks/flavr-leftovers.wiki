@@ -1,5 +1,7 @@
 # Checklist — Chat games + crowd moments
 
+> **For developers.** This page is a copy of [`checklists/chat-games.md`](https://github.com/sensokasucks/flavr-leftovers/blob/main/checklists/chat-games.md) in the repository. Streamers: start at [Home](Home).
+
 Home: `fridge-stream-core/core/chat_games/`. Spec: [docs/CHAT_GAMES.md](Stream-Core-Chat-Games). Admin: **Chat games** page (+ Live controls card). Boards: Stream Rooms reply screen / corner board, `/overlay/replies.html`.
 
 ## Must keep
